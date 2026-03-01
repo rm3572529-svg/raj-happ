@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Happy Holi 2026 — IMAX Cinematic Experience</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet"/>
+<style>
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --gold:#FFD700;--magenta:#FF00FF;--saffron:#FF6B00;--purple:#7B00FF;
+    --cyan:#00FFFF;--lime:#ADFF2F;--pink:#FF1493;--white:#FFFFFF;
+  }
+  html,body{width:100%;height:100%;overflow:hidden;background:#0a0005;font-family:'Cormorant Garamond',serif}
+
+  /* CANVAS */
+  #glCanvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0}
+
+  /* AMBIENT OVERLAY */
+  #ambientOverlay{
+    position:fixed;inset:0;z-index:1;pointer-events:none;
+    background:radial-gradient(ellipse at 50% 40%,rgba(123,0,255,0.08) 0%,transparent 70%);
+    animation:ambientPulse 4s ease-in-out infinite alternate;
+  }
+  @keyframes ambientPulse{
+    from{background:radial-gradient(ellipse at 50% 40%,rgba(123,0,255,0.08) 0%,transparent 70%)}
+    to{background:radial-gradient(ellipse at 50% 40%,rgba(255,0,255,0.12) 0%,transparent 70%)}
+  }
+
+  /* SCREEN FLASH */
+  #screenFlash{
+    position:fixed;inset:0;z-index:5;pointer-events:none;
+    background:white;opacity:0;transition:opacity 0.1s;
+  }
+
+  /* MAIN UI */
+  #ui{
+    position:fixed;inset:0;z-index:10;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:20px;
+  }
+
+  /* ENTRY SCREEN */
+  #entryScreen{
+    display:flex;flex-direction:column;align-items:center;gap:28px;
+    animation:fadeInScene 1.5s ease forwards;
+  }
+  @keyframes fadeInScene{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+
+  /* TITLE */
+  .title-wrap{text-align:center;position:relative}
+  .main-title{
+    font-family:'Cinzel Decorative',serif;font-size:clamp(2rem,6vw,5rem);font-weight:900;
+    background:linear-gradient(135deg,#FFD700,#FF6B00,#FF00FF,#7B00FF,#FFD700);
+    background-size:300% 300%;
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+    animation:gradShift 3s ease infinite,titleGlow 2s ease-in-out infinite alternate;
+    letter-spacing:0.04em;text-shadow:none;position:relative;
+  }
+  @keyframes gradShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+  @keyframes titleGlow{
+    from{filter:drop-shadow(0 0 20px rgba(255,107,0,0.8)) drop-shadow(0 0 40px rgba(255,0,255,0.5))}
+    to{filter:drop-shadow(0 0 40px rgba(255,215,0,1)) drop-shadow(0 0 80px rgba(255,0,255,0.8))}
+  }
+
+  /* Letter animation */
+  .char{display:inline-block;animation:charReveal 0.5s cubic-bezier(.34,1.56,.64,1) both}
+  @keyframes charReveal{from{opacity:0;transform:translateY(-40px) rotateX(-90deg)}to{opacity:1;transform:translateY(0) rotateX(0)}}
+
+  .sub-title{
+    font-family:'Cormorant Garamond',serif;font-size:clamp(0.9rem,2.5vw,1.4rem);
+    font-style:italic;font-weight:300;letter-spacing:0.3em;
+    color:rgba(255,215,0,0.85);margin-top:8px;
+    text-shadow:0 0 20px rgba(255,107,0,0.6);
+    animation:subtitleFade 1s 1.5s ease both;
+  }
+  @keyframes subtitleFade{from{opacity:0;letter-spacing:0.6em}to{opacity:1;letter-spacing:0.3em}}
+
+  /* REFLECTION SWEEP */
+  .title-wrap::after{
+    content:'';position:absolute;top:0;left:-100%;width:60%;height:100%;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,0.15),transparent);
+    transform:skewX(-20deg);animation:sweep 3s 2s ease infinite;
+  }
+  @keyframes sweep{0%,100%{left:-100%}50%{left:200%}}
+
+  /* GLASS CARD */
+  .glass-card{
+    background:rgba(255,255,255,0.04);
+    border:1px solid rgba(255,215,0,0.2);
+    border-radius:24px;
+    backdrop-filter:blur(20px);
+    -webkit-backdrop-filter:blur(20px);
+    padding:36px 48px;
+    box-shadow:0 8px 60px rgba(123,0,255,0.3),0 0 0 1px rgba(255,255,255,0.05) inset,inset 0 1px 0 rgba(255,255,255,0.1);
+    min-width:min(480px,90vw);
+    position:relative;overflow:hidden;
+  }
+  .glass-card::before{
+    content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;
+    background:radial-gradient(circle at 30% 30%,rgba(255,215,0,0.04),transparent 60%);
+    pointer-events:none;
+  }
+
+  /* INPUT */
+  .input-label{
+    display:block;font-family:'Cormorant Garamond',serif;font-size:0.85rem;
+    letter-spacing:0.2em;color:rgba(255,215,0,0.7);margin-bottom:12px;text-transform:uppercase;
+  }
+  .name-input{
+    width:100%;padding:16px 20px;
+    background:rgba(255,255,255,0.06);
+    border:1px solid rgba(255,215,0,0.3);
+    border-radius:14px;
+    color:white;font-family:'Cormorant Garamond',serif;font-size:1.2rem;
+    outline:none;transition:all 0.3s;
+    box-shadow:0 0 0 0 rgba(255,215,0,0);
+  }
+  .name-input::placeholder{color:rgba(255,255,255,0.3)}
+  .name-input:focus{
+    border-color:rgba(255,215,0,0.8);
+    background:rgba(255,255,255,0.09);
+    box-shadow:0 0 0 3px rgba(255,107,0,0.2),0 0 30px rgba(255,215,0,0.15);
+  }
+
+  /* VIP BUTTON */
+  .vip-btn{
+    position:relative;width:100%;padding:18px 32px;
+    font-family:'Cinzel Decorative',serif;font-size:clamp(0.7rem,1.8vw,0.95rem);
+    font-weight:700;letter-spacing:0.08em;color:white;
+    border:none;border-radius:16px;cursor:pointer;
+    overflow:hidden;transition:transform 0.3s cubic-bezier(.34,1.56,.64,1),box-shadow 0.3s;
+    background:linear-gradient(135deg,#7B00FF,#FF00FF,#FF6B00,#FFD700);
+    background-size:300% 300%;animation:btnGrad 3s ease infinite;
+    margin-top:8px;
+  }
+  @keyframes btnGrad{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+  .vip-btn::before{
+    content:'';position:absolute;inset:1px;border-radius:15px;
+    background:linear-gradient(135deg,rgba(0,0,0,0.4),rgba(0,0,0,0.2));
+    z-index:0;
+  }
+  .vip-btn::after{
+    content:'';position:absolute;top:-50%;left:-100%;width:80%;height:200%;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,0.25),transparent);
+    transform:skewX(-20deg);transition:left 0.5s;
+  }
+  .vip-btn:hover::after{left:200%}
+  .vip-btn:hover{transform:translateY(-4px) scale(1.02);box-shadow:0 20px 60px rgba(255,0,255,0.5),0 0 0 2px rgba(255,215,0,0.5)}
+  .vip-btn:active{transform:translateY(-1px) scale(0.99)}
+  .vip-btn span{position:relative;z-index:1}
+  .btn-glow{
+    position:absolute;inset:0;border-radius:16px;
+    box-shadow:0 0 30px rgba(255,107,0,0.4);
+    animation:btnPulse 2s ease-in-out infinite;
+  }
+  @keyframes btnPulse{0%,100%{opacity:0.5}50%{opacity:1}}
+
+  /* RIPPLE */
+  .ripple{
+    position:absolute;border-radius:50%;
+    background:rgba(255,255,255,0.3);
+    transform:scale(0);animation:rippleAnim 0.8s ease-out forwards;
+    pointer-events:none;z-index:2;
+  }
+  @keyframes rippleAnim{to{transform:scale(4);opacity:0}}
+
+  /* VISHESH SCREEN */
+  #visheshScreen{
+    display:none;flex-direction:column;align-items:center;gap:24px;
+    text-align:center;max-width:700px;
+  }
+  .vishesh-name{
+    font-family:'Cinzel Decorative',serif;font-size:clamp(1.5rem,4vw,3rem);
+    background:linear-gradient(135deg,#FFD700,#FF6B00,#FF00FF);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+    animation:gradShift 3s ease infinite,titleGlow 2s ease-in-out infinite alternate;
+    margin-bottom:4px;
+  }
+  .vishesh-msg{
+    font-family:'Cormorant Garamond',serif;font-size:clamp(1rem,2.2vw,1.35rem);
+    color:rgba(255,255,255,0.9);line-height:1.9;font-style:italic;font-weight:300;
+    letter-spacing:0.02em;
+    text-shadow:0 0 20px rgba(255,107,0,0.4);
+  }
+  .color-underline{
+    width:80%;height:3px;
+    background:linear-gradient(90deg,transparent,#FF00FF,#FFD700,#FF6B00,transparent);
+    border-radius:99px;animation:underlineBreath 2s ease-in-out infinite;
+  }
+  @keyframes underlineBreath{0%,100%{opacity:0.6;transform:scaleX(0.8)}50%{opacity:1;transform:scaleX(1)}}
+
+  /* SHARE BUTTONS */
+  .share-row{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+  .share-btn{
+    padding:14px 28px;border-radius:14px;border:1px solid rgba(255,255,255,0.2);
+    background:rgba(255,255,255,0.06);color:white;cursor:pointer;
+    font-family:'Cormorant Garamond',serif;font-size:1rem;letter-spacing:0.08em;
+    backdrop-filter:blur(10px);transition:all 0.3s;position:relative;overflow:hidden;
+  }
+  .share-btn:hover{background:rgba(255,255,255,0.12);border-color:rgba(255,215,0,0.5);transform:translateY(-2px);box-shadow:0 10px 30px rgba(255,0,255,0.25)}
+  .share-btn.friends{border-color:rgba(0,255,255,0.4)}
+  .share-btn.family{border-color:rgba(255,107,0,0.4)}
+  .share-btn.caption{border-color:rgba(255,215,0,0.4);font-style:italic}
+
+  /* MUTE */
+  #muteBtn{
+    position:fixed;top:20px;right:20px;z-index:100;
+    width:48px;height:48px;border-radius:50%;
+    background:rgba(255,255,255,0.08);border:1px solid rgba(255,215,0,0.3);
+    color:white;font-size:1.3rem;cursor:pointer;
+    backdrop-filter:blur(10px);transition:all 0.3s;
+    display:flex;align-items:center;justify-content:center;
+  }
+  #muteBtn:hover{background:rgba(255,215,0,0.15);box-shadow:0 0 20px rgba(255,215,0,0.3)}
+
+  /* FOOTER */
+  #footer{
+    position:fixed;bottom:0;left:0;right:0;z-index:20;
+    display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
+    padding:12px 24px;
+    background:rgba(0,0,0,0.4);backdrop-filter:blur(20px);
+    border-top:1px solid rgba(255,215,0,0.1);
+    font-family:'Cormorant Garamond',serif;font-size:0.8rem;color:rgba(255,255,255,0.5);
+  }
+  .footer-link{color:rgba(255,215,0,0.6);cursor:pointer;text-decoration:none;transition:color 0.2s}
+  .footer-link:hover{color:#FFD700}
+  .yt-btn{
+    padding:6px 16px;border-radius:20px;background:rgba(255,0,0,0.7);color:white;
+    border:none;cursor:pointer;font-size:0.75rem;letter-spacing:0.05em;
+    transition:all 0.3s;font-family:'Cormorant Garamond',serif;
+  }
+  .yt-btn:hover{background:rgba(255,0,0,0.9);box-shadow:0 0 20px rgba(255,0,0,0.4)}
+
+  /* MODAL */
+  #modal{
+    position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;
+    background:rgba(0,0,0,0.7);backdrop-filter:blur(10px);padding:20px;
+  }
+  .modal-box{
+    background:rgba(10,0,20,0.95);border:1px solid rgba(255,215,0,0.3);border-radius:20px;
+    padding:40px;max-width:500px;width:100%;color:rgba(255,255,255,0.8);
+    font-size:0.9rem;line-height:1.7;
+    box-shadow:0 0 80px rgba(123,0,255,0.3);
+  }
+  .modal-box h3{font-family:'Cinzel Decorative',serif;color:#FFD700;margin-bottom:16px}
+  .modal-close{
+    margin-top:20px;padding:10px 24px;border-radius:10px;
+    background:rgba(255,215,0,0.2);border:1px solid rgba(255,215,0,0.4);
+    color:#FFD700;cursor:pointer;font-family:'Cormorant Garamond',serif;
+  }
+
+  /* STORM indicator */
+  #stormBadge{
+    position:fixed;top:20px;left:20px;z-index:100;
+    padding:8px 18px;border-radius:20px;
+    background:rgba(255,0,255,0.2);border:1px solid rgba(255,0,255,0.4);
+    color:rgba(255,255,255,0.8);font-size:0.75rem;letter-spacing:0.1em;
+    backdrop-filter:blur(10px);opacity:0;transition:opacity 0.5s;
+    font-family:'Cormorant Garamond',serif;
+  }
+
+  /* Spark floaters */
+  .spark{
+    position:fixed;pointer-events:none;z-index:4;
+    width:4px;height:4px;border-radius:50%;
+    animation:sparkFloat 3s ease-in-out infinite;
+  }
+  @keyframes sparkFloat{
+    0%{transform:translateY(0) scale(1);opacity:0.8}
+    50%{transform:translateY(-30px) scale(1.5);opacity:1}
+    100%{transform:translateY(-60px) scale(0);opacity:0}
+  }
+
+  @media(max-width:480px){
+    .glass-card{padding:24px 20px}
+    .vip-btn{font-size:0.7rem;padding:15px 20px}
+    .share-row{flex-direction:column;align-items:stretch}
+  }
+</style>
+</head>
+<body>
+
+<canvas id="glCanvas"></canvas>
+<div id="ambientOverlay"></div>
+<div id="screenFlash"></div>
+
+<div id="stormBadge">⚡ COLOR STORM ACTIVE</div>
+
+<button id="muteBtn" title="Toggle Music">🔊</button>
+
+<div id="ui">
+  <!-- ENTRY SCREEN -->
+  <div id="entryScreen">
+    <div class="title-wrap">
+      <div class="main-title" id="mainTitle"></div>
+      <div class="sub-title">Festival of Colors &amp; Joy</div>
+    </div>
+    <div class="glass-card" id="inputCard" style="opacity:0;transform:translateY(20px);transition:all 0.8s cubic-bezier(.34,1.56,.64,1)">
+      <label class="input-label">Your Name *</label>
+      <input class="name-input" id="nameInput" type="text" placeholder="Enter your name..." maxlength="30" required/>
+      <button class="vip-btn" id="celebrateBtn" style="margin-top:20px" onclick="onCelebrate(event)">
+        <div class="btn-glow"></div>
+        <span>CELEBRATE &amp; SEND VISHESH</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- VISHESH SCREEN -->
+  <div id="visheshScreen">
+    <div class="glass-card" style="max-width:700px;width:100%;text-align:center">
+      <div class="vishesh-name" id="visheshName"></div>
+      <div class="color-underline" style="margin:16px auto"></div>
+      <p class="vishesh-msg">
+        May your life be filled with colors of happiness,<br/>
+        prosperity, love, strength, success,<br/>
+        and endless celebration with friends and family.
+      </p>
+      <div class="color-underline" style="margin:20px auto"></div>
+      <div class="share-row" style="margin-top:8px">
+        <button class="share-btn friends" onclick="shareMsg('friends')">🎨 Share with Friends</button>
+        <button class="share-btn family" onclick="shareMsg('family')">🏡 Share with Family</button>
+        <button class="share-btn caption" onclick="downloadCaption()">📋 Download Caption</button>
+      </div>
+      <div style="margin-top:16px">
+        <button class="share-btn" onclick="goBack()" style="border-color:rgba(255,255,255,0.2);font-size:0.85rem">← Celebrate Again</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer id="footer">
+  <span>© 2026 All Rights Reserved</span>
+  <span>
+    <span class="footer-link" onclick="openModal()">Terms &amp; Conditions</span>
+    &nbsp;|&nbsp;
+    <span class="footer-link">Crafted with ❤️ by Developer</span>
+  </span>
+  <button class="yt-btn" onclick="window.open('https://youtube.com/YOUR_CHANNEL_LINK','_blank')">▶ Subscribe to Developer</button>
+</footer>
+
+<!-- MODAL -->
+<div id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box">
+    <h3>Terms &amp; Conditions</h3>
+    <p>This experience is created for celebratory and entertainment purposes only. All visual effects are rendered client-side using WebGL. No personal data is stored or transmitted. Music playback requires user interaction on some browsers. This experience is optimized for modern browsers supporting WebGL 2.0. By using this experience you agree to spread joy, color, and happiness this Holi 2026!</p>
+    <br/><p>Happy Holi! 🎨</p>
+    <button class="modal-close" onclick="closeModal()">Close</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
